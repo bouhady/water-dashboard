@@ -1,0 +1,20 @@
+{
+  "name": "מים — דשבורד צריכת מים",
+  "short_name": "מים",
+  "description": "ניטור צריכת מים ביתית מול מונה המים",
+  "id": "/water-dashboard/",
+  "start_url": "/water-dashboard/",
+  "scope": "/water-dashboard/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#021b33",
+  "theme_color": "#021b33",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
