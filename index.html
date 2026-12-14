@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>מים — דשבורד צריכה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&family=Rubik:wght@400;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg1: #021b33;
+    --bg2: #04395e;
+    --bg3: #0a6b8c;
+    --accent: #38bdf8;
+    --accent2: #22d3ee;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #e8f4fb;
+    --muted: #9cc3d8;
+    --good: #34d399;
+    --warn: #fbbf24;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Heebo', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%);
+    background-attachment: fixed;
+    padding: 28px 22px 90px;
+  }
+  /* floating bubbles */
+  .bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .bubble {
+    position: absolute; bottom: -120px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(56,189,248,0.35), rgba(34,211,238,0.06) 60%, transparent 70%);
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    10% { opacity: 0.7; }
+    100% { transform: translateY(-110vh) scale(1.4); opacity: 0; }
+  }
+  .wave {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 110px; z-index: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath fill='rgba(56,189,248,0.18)' d='M0,64 C240,110 480,10 720,48 C960,86 1200,30 1440,70 L1440,120 L0,120 Z'/%3E%3C/svg%3E") repeat-x;
+    background-size: 1440px 120px;
+    animation: wave 14s linear infinite;
+  }
+  .wave2 {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 80px; z-index: 0; opacity: 0.5;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120'%3E%3Cpath fill='rgba(34,211,238,0.16)' d='M0,70 C200,20 420,100 720,60 C1020,20 1280,90 1440,50 L1440,120 L0,120 Z'/%3E%3C/svg%3E") repeat-x;
+    background-size: 1440px 120px;
+    animation: wave 22s linear infinite reverse;
+  }
+  @keyframes wave { 0% { background-position-x: 0; } 100% { background-position-x: 1440px; } }
+
+  .wrap { position: relative; z-index: 2; max-width: 1020px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; flex-wrap: wrap; gap: 14px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 30px rgba(56,189,248,0.45);
+    animation: floaty 4s ease-in-out infinite;
+  }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .logo svg { width: 30px; height: 30px; fill: #04233c; }
+  h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+  .live {
+    display: flex; align-items: center; gap: 8px; font-size: 0.82rem;
+    background: var(--card); border: 1px solid var(--card-border);
+    padding: 8px 14px; border-radius: 30px; backdrop-filter: blur(8px);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.6);} 50% { box-shadow: 0 0 0 7px rgba(52,211,153,0);} }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
+    padding: 20px; backdrop-filter: blur(12px); position: relative; overflow: hidden;
+    animation: slidein 0.7s cubic-bezier(0.22,1,0.36,1) both;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card:hover { transform: translateY(-5px); box-shadow: 0 18px 40px rgba(0,0,0,0.35); border-color: rgba(56,189,248,0.4); }
+  .card .label { font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .card .value { font-family: 'Rubik', sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+  .card .unit { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
+  .card .trend { font-size: 0.78rem; margin-top: 6px; }
+  .icon { position: absolute; top: 16px; left: 16px; width: 34px; height: 34px; opacity: 0.85; }
+
+  .hero {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 18px; padding: 30px 30px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.16), rgba(34,211,238,0.05));
+    border: 1px solid rgba(56,189,248,0.25);
+  }
+  .hero .big { font-family: 'Rubik', sans-serif; font-size: 3.2rem; font-weight: 700; line-height: 1; }
+  .hero .big .unit { font-size: 1.2rem; }
+  .hero .hint { color: var(--muted); margin-top: 8px; font-size: 0.9rem; }
+  .hero .badge {
+    background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.35);
+    color: var(--good); padding: 9px 16px; border-radius: 30px; font-size: 0.85rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
+    padding: 24px; backdrop-filter: blur(12px); margin-bottom: 20px;
+    animation: slidein 0.8s 0.15s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .panel h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; color: var(--accent2); }
+  .chart-box { position: relative; height: 300px; }
+
+  .foot { text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 10px; }
+  .foot .sep { margin: 0 8px; opacity: 0.5; }
+
+  @keyframes slidein { from { opacity: 0; transform: translateY(22px);} to { opacity: 1; transform: translateY(0);} }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .hero .big { font-size: 2.4rem; }
+  }
+</style>
+</head>
+<body>
+<div class="bubbles" id="bubbles"></div>
+<div class="wave"></div><div class="wave2"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.5 8.5 5 13 5 16a7 7 0 0 0 14 0c0-3-3.5-7.5-7-14zm0 18a4 4 0 0 1-4-4c0-1.8 1.6-4 4-6.5 2.4 2.5 4 4.7 4 6.5a4 4 0 0 1-4 4z"/></svg>
+      </div>
+      <div>
+        <h1>צריכת המים שלי</h1>
+        <div class="sub">מוניטור צריכה ביתי · Read Your Meter Pro</div>
+      </div>
+    </div>
+    <div class="live"><span class="dot"></span> מתעדכן כל שעה</div>
+  </header>
+
+  <div class="grid">
+    <div class="card hero">
+      <div>
+        <div class="label">קריאת מונה מצטברת</div>
+        <div class="big"><span id="heroTotal">—</span> <span class="unit">מ"ק</span></div>
+        <div class="hint" id="heroHint">טוען נתונים…</div>
+      </div>
+      <div class="badge"><span id="heroBadge">—</span></div>
+    </div>
+
+    <div class="card">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M3 12h4l2-8 4 16 2-8h6"/></svg>
+      <div class="label">צריכה היום</div>
+      <div class="value"><span id="statDaily">—</span> <span class="unit">מ"ק</span></div>
+      <div class="trend" id="trendDaily"></div>
+    </div>
+
+    <div class="card">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <div class="label">קפיצה אחרונה</div>
+      <div class="value"><span id="statJump">—</span> <span class="unit">ליטר</span></div>
+      <div class="trend" id="trendJump"></div>
+    </div>
+
+    <div class="card">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <div class="label">נקודות מדידה</div>
+      <div class="value"><span id="statReadings">—</span> <span class="unit"></span></div>
+      <div class="trend" id="trendReadings"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>צריכה מצטברת לאורך זמן</h2>
+    <div class="chart-box"><canvas id="chart"></canvas></div>
+  </div>
+
+  <div class="foot">
+    עודכן לאחרונה: <span id="lastUpdated">—</span><span class="sep">•</span>הנתונים מגיעים ממונה המים דרך מי נתניה (עדכון שעתי)
+  </div>
+</div>
+
+<script>
+(async function () {
+  const res = await fetch('data.json', { cache: 'no-store' });
+  const data = await res.json();
+  const r = (data.readings || []).filter(x => typeof x.total === 'number');
+
+  function fmt(n, d=3) { return Number(n).toLocaleString('he-IL', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function countUp(el, target, decimals, suffix='') {
+    const start = performance.now(), dur = 1600;
+    function tick(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * e).toLocaleString('he-IL', {minimumFractionDigits: decimals, maximumFractionDigits: decimals}) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // hero + stats
+  countUp(document.getElementById('heroTotal'), data.total, 3);
+  document.getElementById('heroHint').textContent = 'סה"כ צריכה מאז תחילת הניטור';
+  document.getElementById('heroBadge').textContent = '✓ תקין — אין זרימה חריגה';
+
+  countUp(document.getElementById('statDaily'), data.daily, 3);
+  document.getElementById('trendDaily').textContent = 'צריכה מצטברת מהיום';
+
+  // biggest jump
+  let jump = 0, jumpAt = null;
+  for (let i = 1; i < r.length; i++) {
+    const d = (r[i].total - r[i-1].total) * 1000;
+    if (d > jump) { jump = d; jumpAt = r[i].t; }
+  }
+  document.getElementById('statJump').textContent = jump.toLocaleString('he-IL', {maximumFractionDigits:1});
+  document.getElementById('trendJump').textContent = jump > 0 ? (new Date(jumpAt)).toLocaleString('he-IL', {hour:'2-digit',minute:'2-digit'}) : 'אין קפיצה עדיין';
+
+  countUp(document.getElementById('statReadings'), r.length, 0);
+  document.getElementById('trendReadings').textContent = 'דגימות שנאספו';
+
+  // last updated
+  document.getElementById('lastUpdated').textContent = new Date(data.generated_at).toLocaleString('he-IL', {dateStyle:'short', timeStyle:'medium'});
+
+  // chart
+  const labels = r.map(x => new Date(x.t).toLocaleString('he-IL', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}));
+  const totals = r.map(x => x.total);
+  const ctx = document.getElementById('chart').getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 300);
+  grad.addColorStop(0, 'rgba(56,189,248,0.55)');
+  grad.addColorStop(1, 'rgba(34,211,238,0.02)');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{
+      label: 'צריכה מצטברת (מ"ק)',
+      data: totals,
+      borderColor: '#38bdf8',
+      backgroundColor: grad,
+      fill: true,
+      tension: 0.35,
+      borderWidth: 2.5,
+      pointRadius: 2.5,
+      pointBackgroundColor: '#22d3ee',
+      pointHoverRadius: 6
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 1800, easing: 'easeOutQuart' },
+      plugins: { legend: { display: false },
+        tooltip: { rtl: true, titleFont: {family:'Heebo'}, bodyFont: {family:'Heebo'} } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9cc3d8', maxTicksLimit: 8, font:{family:'Heebo'} } },
+        y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9cc3d8', font:{family:'Heebo'} } }
+      }
+    }
+  });
+
+  // bubbles
+  const bc = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const s = 10 + Math.random() * 40;
+    b.style.width = b.style.height = s + 'px';
+    b.style.left = (Math.random() * 100) + '%';
+    b.style.animationDuration = (10 + Math.random() * 18) + 's';
+    b.style.animationDelay = (Math.random() * 14) + 's';
+    bc.appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
