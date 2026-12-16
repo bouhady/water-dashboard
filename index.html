@@ -203,6 +203,7 @@
   const r = (data.readings || []).filter(x => typeof x.total === 'number');
 
   function fmt(n, d=3) { return Number(n).toLocaleString('he-IL', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+  function fmtDT(iso) { return new Date(iso).toLocaleString('he-IL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}); }
   function countUp(el, target, decimals, suffix='') {
     const start = performance.now(), dur = 1600;
     function tick(now) {
@@ -220,16 +221,16 @@
   document.getElementById('heroBadge').textContent = '✓ תקין — אין זרימה חריגה';
 
   countUp(document.getElementById('statDaily'), data.daily, 3);
-  document.getElementById('trendDaily').textContent = 'צריכה מצטברת מהיום';
+  document.getElementById('trendDaily').textContent = 'מתחילת היום ועד הקריאה ב־' + fmtDT(r.length ? r[r.length-1].t : data.generated_at);
 
-  // biggest jump
+  // last jump (most recent consumption event)
   let jump = 0, jumpAt = null;
-  for (let i = 1; i < r.length; i++) {
+  for (let i = r.length - 1; i >= 1; i--) {
     const d = (r[i].total - r[i-1].total) * 1000;
-    if (d > jump) { jump = d; jumpAt = r[i].t; }
+    if (d > 0) { jump = d; jumpAt = r[i].t; break; }
   }
   document.getElementById('statJump').textContent = jump.toLocaleString('he-IL', {maximumFractionDigits:1});
-  document.getElementById('trendJump').textContent = jump > 0 ? (new Date(jumpAt)).toLocaleString('he-IL', {hour:'2-digit',minute:'2-digit'}) : 'אין קפיצה עדיין';
+  document.getElementById('trendJump').textContent = jump > 0 ? 'הקפיצה האחרונה ב־' + fmtDT(jumpAt) : 'אין קפיצה עדיין';
 
   countUp(document.getElementById('statReadings'), r.length, 0);
   document.getElementById('trendReadings').textContent = 'דגימות שנאספו';
@@ -261,8 +262,21 @@
     options: {
       responsive: true, maintainAspectRatio: false,
       animation: { duration: 1800, easing: 'easeOutQuart' },
+      interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false },
-        tooltip: { rtl: true, titleFont: {family:'Heebo'}, bodyFont: {family:'Heebo'} } },
+        tooltip: {
+          rtl: true,
+          titleFont: {family:'Heebo'}, bodyFont: {family:'Heebo'},
+          callbacks: {
+            title: (items) => items.length ? fmtDT(r[items[0].dataIndex].t) : '',
+            label: (ctx) => {
+              const p = r[ctx.dataIndex];
+              const lines = [' מצטברת: ' + Number(ctx.parsed.y).toLocaleString('he-IL', {minimumFractionDigits:3, maximumFractionDigits:3}) + ' מ"ק'];
+              if (p && typeof p.daily === 'number') lines.push(' יומית: ' + Number(p.daily).toLocaleString('he-IL', {minimumFractionDigits:3, maximumFractionDigits:3}) + ' מ"ק');
+              return lines;
+            }
+          }
+        } },
       scales: {
         x: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9cc3d8', maxTicksLimit: 8, font:{family:'Heebo'} } },
         y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9cc3d8', font:{family:'Heebo'} } }
